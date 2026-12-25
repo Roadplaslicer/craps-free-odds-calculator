@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Craps free odds calculator</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:2rem auto;padding:0 1rem;background:#F6F2E8;color:#222}
+label{display:block;margin:.6rem 0}select,input{font:inherit;width:100%;box-sizing:border-box}
+output{display:block;white-space:pre-line;margin-top:1rem;border-left:4px solid #1F6F50;padding-left:.8rem}
+</style>
+<h1>Craps free odds calculator</h1>
+<label>Line bet<select id="side"><option value="pass">Pass or come</option><option value="dont">Don't pass or don't come</option></select></label>
+<label>Odds<select id="odds"><option>0</option><option>1</option><option>2</option><option>3</option><option selected>3-4-5</option><option>5</option><option>10</option><option>20</option><option>50</option><option>100</option></select></label>
+<label>Flat bet<input id="bet" type="number" min="1" value="10"></label>
+<output id="out"></output>
+<p>18+. The house keeps an edge on every line bet. Set a limit before you play.</p>
+<script>
+function calc(side, odds) {
+  const m = odds.split("-").map(Number);
+  const [a, b, c] = m.length === 1 ? [m[0], m[0], m[0]] : m;
+  // chance of rolling a point (4/10, 5/9, 6/8) and the multiple allowed on it
+  const points = [[6 / 36, a, 2], [8 / 36, b, 1.5], [10 / 36, c, 1.2]];
+  let staked = 1;
+  for (const [p, mult, pays] of points) staked += p * (side === "dont" ? mult * pays : mult);
+  const loss = side === "dont" ? 3 / 220 : 7 / 495;
+  return { loss, staked, edge: loss / staked };
+}
+if (typeof document !== "undefined") {
+  const $ = id => document.getElementById(id);
+  const draw = () => {
+    const bet = Math.max(0, Number($("bet").value) || 0);
+    const r = calc($("side").value, $("odds").value);
+    $("out").textContent =
+      `Combined house edge: ${(r.edge * 100).toFixed(3)}%\n` +
+      `Average total staked: ${(r.staked * bet).toFixed(2)}\n` +
+      `Expected loss per bet: ${(r.loss * bet).toFixed(4)}`;
+  };
+  for (const id of ["side", "odds", "bet"]) $(id).addEventListener("input", draw);
+  draw();
+}
+</script>
+</html>
